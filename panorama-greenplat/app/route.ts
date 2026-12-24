@@ -14,7 +14,10 @@ function carregarPainel(): string {
 
 export async function GET(request: NextRequest) {
   if (!autenticado(request)) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return new NextResponse(null, {
+      status: 307,
+      headers: { Location: "/login", "Cache-Control": "private, no-store" },
+    });
   }
   return new NextResponse(carregarPainel(), {
     headers: {
