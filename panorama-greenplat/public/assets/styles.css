@@ -1,0 +1,282 @@
+:root {
+  --verde: #70c144;
+  --verde-barra: #7ac143;
+  --fundo: #f4f6f5;
+  --card: #ffffff;
+  --texto: #2b2b2b;
+  --muted: #6b7280;
+  --borda: #e6ebe8;
+  --sombra: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px 8px;
+  background: white;
+}
+.topo h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+.topo-direita { display: flex; align-items: center; gap: 12px; }
+.topo-logo { height: 46px; }
+.btn-sair {
+  border: 1px solid #d1d5db;
+  background: white;
+  color: #374151;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.login-body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #f4f6f5;
+}
+.login-card {
+  width: min(420px, calc(100% - 32px));
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--sombra);
+}
+.login-logo { height: 48px; display: block; margin-bottom: 16px; }
+.login-card h1 { margin: 0 0 8px; }
+.login-card p { color: var(--muted); }
+.login-card label { display: block; font-weight: 600; margin: 16px 0 6px; }
+.login-card input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.login-card button {
+  margin-top: 16px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--verde);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+.login-erro { color: #b42318; margin-top: 12px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 14px;
+  padding: 8px 16px 16px;
+}
+
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filtro-bloco, .card {
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+}
+
+.filtro-bloco { padding: 12px; }
+.filtro-gerador { flex: 1; min-height: 0; }
+.filtro-cabeca {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.filtro-bloco h2, .card h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.card h2 {
+  padding: 10px 12px 0;
+  text-align: center;
+}
+.eixo {
+  margin: 0;
+  padding: 0 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.link-limpar {
+  border: 0;
+  background: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.slicer { display: flex; flex-direction: column; gap: 4px; }
+.slicer-lista { max-height: calc(100vh - 280px); overflow: auto; }
+.slicer label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 3px 2px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.slicer input { margin-top: 2px; }
+
+.painel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.linha-topo {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 14px;
+  min-width: 0;
+}
+.linha-base {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.card {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.card h2,
+.card .eixo { align-self: stretch; }
+.card-coletas { min-width: 0; }
+
+.selecao-graficos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 22px 8px;
+  background: white;
+  font-size: 0.82rem;
+}
+.chip {
+  background: #eef7e8;
+  border: 1px solid #cfe6c0;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.chart {
+  padding: 10px 12px 12px;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.chart-barras {
+  max-height: 390px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.card-coletas .chart-barras {
+  max-height: 420px;
+  max-width: 30rem;
+}
+.chart-donut {
+  min-height: 340px;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.barra-linha {
+  display: grid;
+  grid-template-columns: 8.8rem minmax(0, 1fr) 2.5rem;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  width: 100%;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.card-coletas .barra-linha {
+  grid-template-columns: 14rem minmax(0, 1fr) 2.5rem;
+}
+.barra-linha:hover .barra-trilho { background: #e4ebe6; }
+.barra-linha.ativa .barra-rotulo { font-weight: 700; }
+.barra-linha.ativa .barra-valor { background: #4ea02e; }
+.barra-linha.dim { opacity: 0.38; }
+.barra-rotulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 0;
+}
+.barra-trilho {
+  background: #eef2ef;
+  height: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.barra-valor {
+  height: 100%;
+  background: var(--verde-barra);
+}
+.barra-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.4rem;
+}
+
+.donut-wrap { width: 100%; max-width: 16.5rem; margin: 0 auto; }
+.donut-svg { width: min(230px, 100%); display: block; margin: 0 auto; }
+.donut-svg .fatia { cursor: pointer; pointer-events: stroke; }
+.donut-svg .fatia.dim { opacity: 0.35; }
+.legenda { list-style: none; padding: 0; margin: 12px 0 0; }
+.legenda li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  margin: 4px 0;
+  cursor: pointer;
+}
+.legenda li.ativa { font-weight: 700; }
+.legenda li.dim { opacity: 0.38; }
+.legenda span { display: flex; align-items: center; gap: 8px; }
+.swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.vazio { color: var(--muted); padding: 24px 8px; text-align: center; }
+
+@media (max-width: 1100px) {
+  .layout, .linha-topo, .linha-base { grid-template-columns: 1fr; }
+  .slicer-lista { max-height: 240px; }
+}

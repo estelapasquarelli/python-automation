@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panorama 2026</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>Panorama 2026</h1>
+    <div class="topo-direita">
+      <img src="/assets/logo.png" alt="GreenPlat" class="topo-logo">
+      <button type="button" id="btn-sair" class="btn-sair">Sair</button>
+    </div>
+  </header>
+  <p id="selecao-graficos" class="selecao-graficos" hidden></p>
+
+  <div class="layout">
+    <aside class="filtros">
+      <div class="filtro-bloco">
+        <div class="filtro-cabeca">
+          <h2>GEROP</h2>
+          <button type="button" class="link-limpar" data-limpar="gerop">Limpar</button>
+        </div>
+        <div id="filtro-gerop" class="slicer"></div>
+      </div>
+      <div class="filtro-bloco filtro-gerador">
+        <div class="filtro-cabeca">
+          <h2>GERADOR</h2>
+          <button type="button" class="link-limpar" data-limpar="gerador">Limpar</button>
+        </div>
+        <div id="filtro-gerador" class="slicer slicer-lista"></div>
+      </div>
+    </aside>
+
+    <main class="painel">
+      <section class="linha-topo">
+        <article class="card card-coletas">
+          <h2>Coletas</h2>
+          <p class="eixo">Quantidade de Coletas</p>
+          <div id="chart-coletas" class="chart chart-barras"></div>
+        </article>
+        <article class="card card-cdf">
+          <h2>Anexo de CDF</h2>
+          <div id="chart-cdf" class="chart chart-donut"></div>
+        </article>
+      </section>
+      <section class="linha-base">
+        <article class="card">
+          <h2>Resíduos</h2>
+          <div id="chart-residuos" class="chart chart-barras"></div>
+        </article>
+        <article class="card">
+          <h2>Acondicionamento</h2>
+          <div id="chart-acond" class="chart chart-barras"></div>
+        </article>
+        <article class="card">
+          <h2>Tecnologia de Tratamento</h2>
+          <div id="chart-tec" class="chart chart-barras"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
