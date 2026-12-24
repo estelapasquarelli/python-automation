@@ -10,29 +10,52 @@ const estado = {
   registros: [],
   gerops: new Set(),
   geradores: new Set(),
+  graficos: {
+    gerador: null,
+    cdf: null,
+    residuo: null,
+    acondicionamento: null,
+    tecnologia: null,
+  },
 };
 
 function unicos(lista) {
   return [...new Set(lista)];
 }
 
-function filtrados() {
+function normalizarAcond(valor) {
+  return (valor || "N.I").toLocaleUpperCase("pt-BR");
+}
+
+function filtrados(ignorar) {
+  const g = estado.graficos;
   return estado.registros.filter((r) => {
     if (estado.gerops.size && !estado.gerops.has(r.gerop)) return false;
     if (estado.geradores.size && !estado.geradores.has(r.gerador)) return false;
+    if (ignorar !== "gerador" && g.gerador && r.gerador !== g.gerador) return false;
+    if (ignorar !== "cdf" && g.cdf && r.colunaBM !== g.cdf) return false;
+    if (ignorar !== "residuo" && g.residuo && r.residuo !== g.residuo) return false;
+    if (ignorar !== "acondicionamento" && g.acondicionamento && normalizarAcond(r.acondicionamento) !== g.acondicionamento) {
+      return false;
+    }
+    if (ignorar !== "tecnologia" && g.tecnologia && (r.tecnologia || "N.I") !== g.tecnologia) return false;
     return true;
   });
 }
 
+function alternarGrafico(campo, chave) {
+  estado.graficos[campo] = estado.graficos[campo] === chave ? null : chave;
+  atualizar();
+}
+
 function contarColetasPorGerador(registros) {
-  // Coletas = contagem das linhas da coluna K, sem distinct.
   const mapa = new Map();
   for (const r of registros) {
     if (!r.colunaK) continue;
     mapa.set(r.gerador, (mapa.get(r.gerador) || 0) + 1);
   }
   return [...mapa.entries()]
-    .map(([rotulo, valor]) => ({ rotulo, valor }))
+    .map(([rotulo, valor]) => ({ chave: rotulo, rotulo, valor }))
     .sort((a, b) => b.valor - a.valor || a.rotulo.localeCompare(b.rotulo, "pt-BR"));
 }
 
@@ -53,7 +76,7 @@ function contarCampo(registros, campo, { casefold = false } = {}) {
     rotulos.set(chave, melhor);
   }
   return [...mapa.entries()]
-    .map(([chave, valor]) => ({ rotulo: rotulos.get(chave) || chave, valor }))
+    .map(([chave, valor]) => ({ chave, rotulo: rotulos.get(chave) || chave, valor }))
     .sort((a, b) => b.valor - a.valor || a.rotulo.localeCompare(b.rotulo, "pt-BR"));
 }
 
@@ -77,22 +100,35 @@ function renderSlicer(alvo, itens, selecionados, aoMudar) {
   }
 }
 
-function renderBarras(alvo, series) {
+function renderBarras(alvo, series, campo) {
   if (!series.length) {
     alvo.innerHTML = '<p class="vazio">Sem dados para o filtro atual.</p>';
     return;
   }
+  const selecionado = estado.graficos[campo];
   const max = Math.max(...series.map((s) => s.valor), 1);
   alvo.innerHTML = series
     .map((s) => {
       const pct = Math.max(2, (s.valor / max) * 100);
-      return `<div class="barra-linha" title="${escapeHtml(s.rotulo)}: ${s.valor}">
+      const classes = ["barra-linha"];
+      if (selecionado) classes.push(s.chave === selecionado ? "ativa" : "dim");
+      return `<div class="${classes.join(" ")}" role="button" tabindex="0" data-chave="${escapeHtml(s.chave)}" title="${escapeHtml(s.rotulo)}: ${s.valor} — clique para filtrar">
         <div class="barra-rotulo">${escapeHtml(s.rotulo)}</div>
         <div class="barra-trilho"><div class="barra-valor" style="width:${pct}%"></div></div>
         <div class="barra-num">${s.valor}</div>
       </div>`;
     })
     .join("");
+  alvo.querySelectorAll(".barra-linha").forEach((el) => {
+    const ativar = () => alternarGrafico(campo, el.dataset.chave);
+    el.addEventListener("click", ativar);
+    el.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        ativar();
+      }
+    });
+  });
 }
 
 function formatMil(valor) {
@@ -101,7 +137,6 @@ function formatMil(valor) {
 }
 
 function renderDonut(alvo, registros) {
-  // Anexo de CDF = contagem das linhas da coluna BM, sem distinct.
   const contagem = new Map(STATUS_CDF.map((s) => [s.chave, 0]));
   for (const r of registros) {
     const status = r.colunaBM;
@@ -115,6 +150,7 @@ function renderDonut(alvo, registros) {
     return;
   }
 
+  const selecionado = estado.graficos.cdf;
   const raio = 70;
   const circ = 2 * Math.PI * raio;
   let offset = 0;
@@ -122,8 +158,10 @@ function renderDonut(alvo, registros) {
     .filter((f) => f.valor)
     .map((f) => {
       const tam = (f.valor / total) * circ;
-      const el = `<circle cx="90" cy="90" r="${raio}" fill="none" stroke="${f.cor}" stroke-width="28"
-        stroke-dasharray="${tam} ${circ - tam}" stroke-dashoffset="${-offset}" transform="rotate(-90 90 90)"></circle>`;
+      const dim = selecionado && f.chave !== selecionado ? " dim" : "";
+      const ativa = selecionado && f.chave === selecionado ? " ativa" : "";
+      const el = `<circle class="fatia${dim}${ativa}" data-chave="${escapeHtml(f.chave)}" cx="90" cy="90" r="${raio}" fill="none" stroke="${f.cor}" stroke-width="28"
+        stroke-dasharray="${tam} ${circ - tam}" stroke-dashoffset="${-offset}" transform="rotate(-90 90 90)" role="button" tabindex="0"></circle>`;
       offset += tam;
       return el;
     })
@@ -132,7 +170,9 @@ function renderDonut(alvo, registros) {
   const legenda = fatias
     .map((f) => {
       const pct = Math.round((f.valor / total) * 100);
-      return `<li><span><i class="swatch" style="background:${f.cor}"></i>${f.chave}</span><strong>${formatMil(f.valor)} (${pct}%)</strong></li>`;
+      const classes = ["legenda-item"];
+      if (selecionado) classes.push(f.chave === selecionado ? "ativa" : "dim");
+      return `<li class="${classes.join(" ")}" data-chave="${escapeHtml(f.chave)}" role="button" tabindex="0"><span><i class="swatch" style="background:${f.cor}"></i>${f.chave}</span><strong>${formatMil(f.valor)} (${pct}%)</strong></li>`;
     })
     .join("");
 
@@ -143,6 +183,17 @@ function renderDonut(alvo, registros) {
     </svg>
     <ul class="legenda">${legenda}</ul>
   </div>`;
+
+  const ativar = (chave) => alternarGrafico("cdf", chave);
+  alvo.querySelectorAll("[data-chave]").forEach((el) => {
+    el.addEventListener("click", () => ativar(el.dataset.chave));
+    el.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        ativar(el.dataset.chave);
+      }
+    });
+  });
 }
 
 function escapeHtml(texto) {
@@ -158,6 +209,37 @@ function geradoresVisiveis() {
   return unicos(base.map((r) => r.gerador)).sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 
+function atualizarSelecao() {
+  const alvo = document.getElementById("selecao-graficos");
+  if (!alvo) return;
+  const nomes = {
+    gerador: "Coletas",
+    cdf: "Anexo de CDF",
+    residuo: "Resíduos",
+    acondicionamento: "Acondicionamento",
+    tecnologia: "Tecnologia de Tratamento",
+  };
+  const ativos = Object.entries(estado.graficos).filter(([, v]) => v);
+  if (!ativos.length) {
+    alvo.hidden = true;
+    alvo.innerHTML = "";
+    return;
+  }
+  const chips = ativos
+    .map(([campo, valor]) => `<span class="chip">${nomes[campo]}: ${escapeHtml(valor)}</span>`)
+    .join("");
+  alvo.hidden = false;
+  alvo.innerHTML = `${chips}<button type="button" class="link-limpar" id="limpar-graficos">Limpar gráficos</button>`;
+  document.getElementById("limpar-graficos").addEventListener("click", () => {
+    estado.graficos.gerador = null;
+    estado.graficos.cdf = null;
+    estado.graficos.residuo = null;
+    estado.graficos.acondicionamento = null;
+    estado.graficos.tecnologia = null;
+    atualizar();
+  });
+}
+
 function atualizar() {
   const visiveis = new Set(geradoresVisiveis());
   for (const g of [...estado.geradores]) {
@@ -170,12 +252,28 @@ function atualizar() {
     atualizar
   );
 
-  const dados = filtrados();
-  renderBarras(document.getElementById("chart-coletas"), contarColetasPorGerador(dados));
-  renderDonut(document.getElementById("chart-cdf"), dados);
-  renderBarras(document.getElementById("chart-residuos"), contarCampo(dados, "residuo"));
-  renderBarras(document.getElementById("chart-acond"), contarCampo(dados, "acondicionamento", { casefold: true }));
-  renderBarras(document.getElementById("chart-tec"), contarCampo(dados, "tecnologia"));
+  renderBarras(
+    document.getElementById("chart-coletas"),
+    contarColetasPorGerador(filtrados("gerador")),
+    "gerador"
+  );
+  renderDonut(document.getElementById("chart-cdf"), filtrados("cdf"));
+  renderBarras(
+    document.getElementById("chart-residuos"),
+    contarCampo(filtrados("residuo"), "residuo"),
+    "residuo"
+  );
+  renderBarras(
+    document.getElementById("chart-acond"),
+    contarCampo(filtrados("acondicionamento"), "acondicionamento", { casefold: true }),
+    "acondicionamento"
+  );
+  renderBarras(
+    document.getElementById("chart-tec"),
+    contarCampo(filtrados("tecnologia"), "tecnologia"),
+    "tecnologia"
+  );
+  atualizarSelecao();
 }
 
 async function iniciar() {
